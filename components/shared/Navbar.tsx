@@ -37,6 +37,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import Image from "next/image";
+import { logout } from "@/service/logout";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -51,8 +55,43 @@ const accountItems = [
   { label: "Notifications", icon: BellIcon },
   { label: "Settings", icon: SettingsIcon },
 ];
+type IUser = {
+  success: boolean;
+  message: string;
+  data: {
+    profile: {
+      id: string;
+      name: string;
+      email: string;
+      activeStatus: string;
+      role: string;
+      createdAt: string;
+      updatedAt: string;
+      profile: {
+        id: string;
+        profilePhoto: string;
+        bio: string | null;
+        userId: string;
+        createdAt: string;
+        updatedAt: string;
+      };
+    };
+  };
+};
 
-function UserMenu() {
+type NavbarProps = {
+  user: IUser;
+};
+
+function UserMenu({ user }: { user: IUser }) {
+  const router = useRouter();
+  const handleUserMenuAction = async (action: string) => {
+    if (action === "logout") {
+      await logout();
+      toast.success("Logged out successfully!");
+      router.push("/login");
+    }
+  };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -62,14 +101,31 @@ function UserMenu() {
           aria-label="Open user menu"
         >
           <Avatar>
-            <AvatarFallback>AC</AvatarFallback>
+            <AvatarFallback>
+              {user?.data?.profile?.profile?.profilePhoto ? (
+                <Image
+                  src={
+                    user.data.profile.profile.profilePhoto.startsWith("http")
+                      ? user.data.profile.profile.profilePhoto
+                      : `https://${user.data.profile.profile.profilePhoto}`
+                  }
+                  alt="User Profile"
+                  height={32}
+                  width={32}
+                  className="rounded-full"
+                  unoptimized
+                />
+              ) : (
+                "AC"
+              )}
+            </AvatarFallback>
           </Avatar>
           <span className="hidden text-left sm:block">
             <span className="block text-sm font-medium leading-none">
-              Alex Chen
+              {user?.data?.profile?.name || "Anonymous"}
             </span>
             <span className="mt-1 block text-xs text-muted-foreground">
-              alex@example.com
+              {user?.data?.profile?.email || "No email provided"}
             </span>
           </span>
           <ChevronDownIcon data-icon="inline-end" aria-hidden="true" />
@@ -91,9 +147,12 @@ function UserMenu() {
             <CircleHelpIcon aria-hidden="true" />
             Help & support
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive">
+          <DropdownMenuItem
+            onClick={() => handleUserMenuAction("logout")}
+            variant="destructive"
+          >
             <LogOutIcon aria-hidden="true" />
-            Sign out
+            log out
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
@@ -101,7 +160,7 @@ function UserMenu() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ user }: NavbarProps) {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -126,7 +185,14 @@ export function SiteHeader() {
         </NavigationMenu>
 
         <div className="flex items-center gap-1">
-          <UserMenu />
+          {user.success ? (
+            <UserMenu user={user} />
+          ) : (
+            <Link href={"/login"}>
+              <Button>login</Button>
+            </Link>
+          )}
+
           <Sheet>
             <SheetTrigger asChild>
               <Button

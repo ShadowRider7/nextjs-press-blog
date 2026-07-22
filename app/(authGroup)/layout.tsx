@@ -1,5 +1,14 @@
-const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  return <div className=" max-w-7xl mx-auto">{children}</div>;
+import { SiteHeader } from "@/components/shared/Navbar";
+import { getMe } from "@/service/getMe";
+
+const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
+  const user = await getMe();
+  return (
+    <div className="">
+      <SiteHeader user={user} />
+      {children}
+    </div>
+  );
 };
 
 export default DashboardLayout;
