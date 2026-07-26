@@ -5,11 +5,12 @@ import {
   BellIcon,
   ChevronDownIcon,
   CircleHelpIcon,
-  CreditCardIcon,
   LogOutIcon,
   MenuIcon,
+  Newspaper,
   SettingsIcon,
   UserIcon,
+  UserPlus,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -47,13 +48,16 @@ const navItems = [
   { label: "Features", href: "#features" },
   { label: "Pricing", href: "#pricing" },
   { label: "Resources", href: "#resources" },
+  { label: "News", href: "/news" },
+  { label: "Premium", href: "/premium" },
 ];
 
 const accountItems = [
-  { label: "Profile", icon: UserIcon },
-  { label: "Billing", icon: CreditCardIcon },
-  { label: "Notifications", icon: BellIcon },
-  { label: "Settings", icon: SettingsIcon },
+  { label: "Profile", icon: UserIcon, href: "/profile" },
+  { label: "Subscribe", icon: UserPlus, href: "/payment" },
+  { label: "Notifications", icon: BellIcon, href: "/notifications" },
+  { label: "My Posts", icon: Newspaper, href: "/dashboard/my-posts" },
+  { label: "Settings", icon: SettingsIcon, href: "/settings" },
 ];
 type IUser = {
   success: boolean;
@@ -137,7 +141,7 @@ function UserMenu({ user }: { user: IUser }) {
           {accountItems.map((item) => (
             <DropdownMenuItem key={item.label}>
               <item.icon aria-hidden="true" />
-              {item.label}
+              <Link href={item.href}>{item.label}</Link>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
