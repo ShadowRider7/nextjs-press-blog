@@ -5,6 +5,7 @@ import {
   BellIcon,
   ChevronDownIcon,
   CircleHelpIcon,
+  LayoutDashboard,
   LogOutIcon,
   MenuIcon,
   Newspaper,
@@ -53,11 +54,10 @@ const navItems = [
 ];
 
 const accountItems = [
-  { label: "Profile", icon: UserIcon, href: "/profile" },
-  { label: "Subscribe", icon: UserPlus, href: "/payment" },
-  { label: "Notifications", icon: BellIcon, href: "/notifications" },
-  { label: "My Posts", icon: Newspaper, href: "/dashboard/my-posts" },
-  { label: "Settings", icon: SettingsIcon, href: "/settings" },
+  { label: "Profile", icon: UserIcon, action: "profile" },
+  { label: "Subscribe", icon: UserPlus, action: "subscribe" },
+  { label: "Dashboard", icon: LayoutDashboard, action: "dashboard" },
+  { label: "Settings", icon: SettingsIcon, action: "settings" },
 ];
 type IUser = {
   success: boolean;
@@ -89,7 +89,23 @@ type NavbarProps = {
 
 function UserMenu({ user }: { user: IUser }) {
   const router = useRouter();
+
   const handleUserMenuAction = async (action: string) => {
+    if (action === "subscribe") {
+      router.push("/payment");
+      return;
+    }
+    if (action === "dashboard") {
+      const userRole = user?.data?.profile?.role;
+      if (userRole === "USER") {
+        router.push("/dashboard");
+      } else if (userRole === "AUTHOR") {
+        router.push("/author-dashboard");
+      } else if (userRole === "ADMIN") {
+        router.push("/admin-dashboard");
+      }
+      return;
+    }
     if (action === "logout") {
       await logout();
       toast.success("Logged out successfully!");
@@ -139,9 +155,12 @@ function UserMenu({ user }: { user: IUser }) {
         <DropdownMenuGroup>
           <DropdownMenuLabel>My account</DropdownMenuLabel>
           {accountItems.map((item) => (
-            <DropdownMenuItem key={item.label}>
+            <DropdownMenuItem
+              onClick={() => handleUserMenuAction(item.action)}
+              key={item.label}
+            >
               <item.icon aria-hidden="true" />
-              <Link href={item.href}>{item.label}</Link>
+              {item.label}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

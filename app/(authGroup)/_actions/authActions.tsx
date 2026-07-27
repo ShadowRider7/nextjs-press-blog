@@ -15,6 +15,7 @@ type loginState = {
 };
 
 export const loginAction = async (
+  redirectTo: string,
   prevState: loginState,
   formData: FormData,
 ) => {
@@ -49,6 +50,14 @@ export const loginAction = async (
       sameSite: "lax",
     });
     const decodedToken = jwt.decode(result.data.accessToken) as JwtPayload;
+    if (
+      redirectTo &&
+      typeof redirectTo === "string" &&
+      redirectTo.startsWith("/") &&
+      !redirectTo.startsWith("//")
+    ) {
+      redirect(redirectTo);
+    }
     if (decodedToken.role === "USER") {
       redirect("/dashboard");
     } else if (decodedToken.role === "ADMIN") {

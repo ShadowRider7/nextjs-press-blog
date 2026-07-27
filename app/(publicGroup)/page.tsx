@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 
 export default async function HomePage() {
-  console.log("Root Route");
   return (
     <div>
       Hello, Next.js!
