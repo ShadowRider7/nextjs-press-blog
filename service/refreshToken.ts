@@ -63,7 +63,7 @@ export const isAccessTokenExist = async () => {
     const result = await getNewAccessToken();
 
     if (result.success) {
-      const newAccessToken = result.data.accessToken;
+      const newAccessToken = result.data;
 
       cookieStore.set("accessToken", newAccessToken, {
         httpOnly: true,

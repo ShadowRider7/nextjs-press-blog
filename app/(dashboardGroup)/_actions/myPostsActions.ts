@@ -100,9 +100,7 @@ export const updatePost = async (
 };
 
 export const getMyPosts = async () => {
-  const cookieStore = await cookies();
-
-  const accessToken = cookieStore.get("accessToken")?.value || null;
+  const accessToken = await isAccessTokenExist();
 
   if (!accessToken) {
     // throw new Error("User Not Logged In!");
